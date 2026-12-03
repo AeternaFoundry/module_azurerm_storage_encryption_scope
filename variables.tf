@@ -17,6 +17,22 @@ EOT
     infrastructure_encryption_required = optional(bool)
     key_vault_key_id                   = optional(string)
   }))
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_encryption_scopes : (
+        can(regex("^[0-9a-zA-Z]{4,63}$", v.name))
+      )
+    ])
+    error_message = "must be alphanumeric, and between 4 to 63 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_encryption_scopes : (
+        contains(["Microsoft.KeyVault", "Microsoft.Storage"], v.source)
+      )
+    ])
+    error_message = "must be one of: Microsoft.KeyVault, Microsoft.Storage"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
