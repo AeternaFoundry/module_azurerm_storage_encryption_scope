@@ -39,11 +39,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_encryption_scopes : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_encryption_scopes : (
         contains(["Microsoft.KeyVault", "Microsoft.Storage"], v.source)
       )
     ])
-    error_message = "must be one of: Microsoft.KeyVault, Microsoft.Storage"
+    error_message = "must be one of: \"Microsoft.KeyVault\", \"Microsoft.Storage\""
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
